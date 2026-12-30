@@ -7,7 +7,7 @@ export function demoData(): ViewData {
   const mbps = [8.2, 7.6, 7.9, 6.8, 9.1, 8.7, 5.4, 6.1];
   const now = Date.now();
   return {
-    demo: true, connected: true, catalogAvailable:true,
+    demo: true, connected: true, catalogAvailable:true, temperatures:[],
     channels: names.map((name, i) => ({ id: `demo-${i + 1}`, name, category: categories[i], source: `10.250.0.1:${i < 4 ? 10001 + i : i < 6 ? 10021 + i - 4 : 10030 + i - 6}`, outputs: ['udp', 'hls'], bitrate: mbps[i] * 1e6, status: i === 7 ? 'attention' : 'online', quality: i === 7 ? 'Alerta ilustrativo' : 'Qualidade ilustrativa', mark: marks[i], brand: `brand-${i}`, synthetic: true })),
     active: 26, total: 27, input: 648e6, output: 612e6, clients: 143, uptime: 12 * 86400 + 4 * 3600 + 31 * 60 + 26,
     cpu: 18, memoryUsed: 2.4 * 2 ** 30, memoryTotal: 8 * 2 ** 30, diskUsed: 28 * 2 ** 30, diskTotal: 120 * 2 ** 30, networkRx: 1.2e9, networkTx: 680e6,

@@ -27,6 +27,18 @@ describe('observações sem dados inventados',()=>{
  });
 });
 describe('CPU e filtros',()=>{
+ it('usa somente temperaturas reais, válidas e recentes com a API conectada',()=>{
+  const raw:Raw={health:{status:'ok'},diagnostics:{timestamp:new Date().toISOString(),cpu:{state:'unavailable',value:null},memory:{state:'unavailable',value:null},disk:{state:'unavailable',value:null},sensors:{state:'real',timestamp:new Date().toISOString(),source:'hwmon',value:[{name:'CPU',celsius:55},{name:'Invalid',celsius:NaN},{name:'Disconnected',celsius:-273}]}}};
+  expect(adapt(raw).temperatures).toEqual([{name:'CPU',celsius:55}]);
+  raw.diagnostics!.sensors!.timestamp=new Date(Date.now()-16000).toISOString();
+  expect(adapt(raw).temperatures).toEqual([]);
+  raw.diagnostics!.sensors!.timestamp=new Date().toISOString();
+  raw.diagnostics!.sensors!.state='unavailable';
+  expect(adapt(raw).temperatures).toEqual([]);
+  raw.diagnostics!.sensors!.state='real';delete raw.health;
+  expect(adapt(raw).temperatures).toEqual([]);
+  expect(adapt({}).temperatures).toEqual([]);
+ });
  it('mostra a identidade de acesso somente quando informada pelo agente',()=>{
   expect(adapt({}).session).toBeUndefined();
   expect(adapt({session:{authenticated:true,role:'operator',mode:'mtls'}}).session).toEqual({authenticated:true,role:'operator',mode:'mtls'});
