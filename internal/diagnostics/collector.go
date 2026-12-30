@@ -48,10 +48,8 @@ type Route struct {
 	Flags       uint64 `json:"flags"`
 }
 type Sensor struct {
-	Name            string   `json:"name"`
-	Celsius         float64  `json:"celsius"`
-	HighCelsius     *float64 `json:"high_celsius,omitempty"`
-	CriticalCelsius *float64 `json:"critical_celsius,omitempty"`
+	Name    string  `json:"name"`
+	Celsius float64 `json:"celsius"`
 }
 
 // readBounded never writes to procfs/sysfs. Limits also cover malformed fixtures.
@@ -238,9 +236,6 @@ func parseRoutes(s string, v6 bool) ([]Route, error) {
 }
 
 func sensors(root fs.FS) ([]Sensor, error) {
-	if result := hwmonSensors(root); len(result) > 0 {
-		return result, nil
-	}
 	entries, err := fs.ReadDir(root, "sys/class/thermal")
 	if err != nil {
 		return nil, err
@@ -251,7 +246,7 @@ func sensors(root fs.FS) ([]Sensor, error) {
 			continue
 		}
 		if len(result) >= 128 {
-			break
+			return nil, invalid
 		}
 		base := filepath.ToSlash(filepath.Join("sys/class/thermal", entry.Name()))
 		raw, e := readBounded(root, base+"/temp")
@@ -259,13 +254,10 @@ func sensors(root fs.FS) ([]Sensor, error) {
 			continue
 		}
 		n, e := strconv.ParseInt(strings.TrimSpace(raw), 10, 64)
-		if e != nil || n < -50000 || n > 200000 {
+		if e != nil || n < -273150 || n > 1000000 {
 			continue
 		}
-		name := sensorLabel(root, base+"/type", entry.Name())
-		high, critical := thermalLimits(root, base)
-		result = append(result, Sensor{Name: name + " · " + entry.Name(), Celsius: float64(n) / 1000,
-			HighCelsius: high, CriticalCelsius: critical})
+		result = append(result, Sensor{entry.Name(), float64(n) / 1000})
 	}
 	if len(result) == 0 {
 		return nil, invalid
@@ -308,6 +300,6 @@ func collect(root fs.FS, disk func() (Disk, error), now time.Time) Snapshot {
 	d, e := disk()
 	s.Disk = observed(now, "statfs:/", d, e)
 	temps, e := sensors(root)
-	s.Sensors = observed(now, "/sys/class/hwmon + /sys/class/thermal", temps, e)
+	s.Sensors = observed(now, "/sys/class/thermal", temps, e)
 	return s
 }

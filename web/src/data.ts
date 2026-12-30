@@ -47,10 +47,6 @@ export function adapt(raw: Raw, previous?: Diagnostics, history: Point[] = [], p
   });
   const memory = raw.diagnostics?.memory.state === 'real' ? raw.diagnostics.memory.value : null;
   const disk = raw.diagnostics?.disk.state === 'real' ? raw.diagnostics.disk.value : null;
-  const sensors = raw.diagnostics?.sensors;
-  const sensorAge = sensors ? now - Date.parse(sensors.timestamp) : Infinity;
-  const temperatures = raw.health?.status === 'ok' && sensors?.state === 'real' && sensorAge >= 0 && sensorAge <= 15000 && Array.isArray(sensors.value)
-    ? sensors.value.filter(s => s && typeof s.name === 'string' && Number.isFinite(s.celsius) && s.celsius >= -50 && s.celsius <= 200).slice(0, 128) : [];
   const peers = raw.wireguard?.state === 'real' ? raw.wireguard.peers ?? [] : [];
   const observed = peers.filter(p => p.last_handshake).sort((a, b) => Date.parse(b.last_handshake!) - Date.parse(a.last_handshake!))[0];
   return {
@@ -58,7 +54,7 @@ export function adapt(raw: Raw, previous?: Diagnostics, history: Point[] = [], p
     input: sum('stream_ingest_bitrate_bits_per_second'), output: null, clients: null, uptime: raw.edge?.uptime_seconds ?? null,
     cpu: cpuPercent(previous, raw.diagnostics), memoryUsed: memory?.used_bytes ?? null, memoryTotal: memory?.total_bytes ?? null, diskUsed: disk?.used_bytes ?? null, diskTotal: disk?.total_bytes ?? null,
     // All interfaces overlap (physical/VPN). Do not invent an aggregate bitrate.
-    networkRx: null, networkTx: null, interfaces: raw.interfaces?.interfaces ?? [], temperatures,
+    networkRx: null, networkTx: null, interfaces: raw.interfaces?.interfaces ?? [],
     networkRates: [...new Set(metrics.filter(m=>m.interface).map(m=>m.interface!))].map(name=>({name,rx:values('network_rx_bits_per_second').find(m=>m.interface===name)?.value??null,tx:values('network_tx_bits_per_second').find(m=>m.interface===name)?.value??null})),
     wireguard: { state: raw.wireguard?.state !== 'real' ? 'Indisponível' : observed ? 'Handshake observado' : 'Sem handshake', detail: observed ? `${observed.interface} · não comprova conexão atual` : peers.length ? `${peers.length} peer(s) inventariado(s)` : 'Nenhum túnel confirmado', observed: observed?.last_handshake ?? null },
     alerts: raw.monitoring?.alerts ?? [], history, updated: raw.monitoring?.timestamp ?? null, problems,

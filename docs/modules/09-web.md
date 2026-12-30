@@ -6,7 +6,7 @@ Frontend em `web/`, React 19/TypeScript/Vite, ícones Lucide e CSS local.
 `internal/webui` incorpora o build no binário do agente. Nenhuma hospedagem
 externa, CDN de runtime, fonte remota, analytics ou alteração operacional.
 O novo endpoint GET/HEAD `/api/v1/edge` fornece metadados reais do agente:
-runtime OS/arquitetura, versão do agente, início/uptime da API e recursos habilitados.
+runtime OS/arquitetura, versão `dev`, início/uptime da API e recursos habilitados.
 Não representa uptime do Ubuntu nem uma sessão administrativa autenticada.
 
 A imagem fornecida em 2026-10-25 orienta a composição: sidebar escura roxa,

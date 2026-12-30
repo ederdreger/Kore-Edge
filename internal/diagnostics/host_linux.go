@@ -9,7 +9,7 @@ import (
 )
 
 func Collect() Snapshot {
-	snapshot := collect(os.DirFS("/"), func() (Disk, error) {
+	return collect(os.DirFS("/"), func() (Disk, error) {
 		var stat syscall.Statfs_t
 		if err := syscall.Statfs("/", &stat); err != nil {
 			return Disk{}, err
@@ -23,8 +23,6 @@ func Collect() Snapshot {
 		}
 		return Disk{"/", stat.Blocks * size, stat.Bfree * size, stat.Bavail * size, (stat.Blocks - stat.Bfree) * size}, nil
 	}, time.Now().UTC())
-	snapshot.Sensors = withGPUTemperatures(snapshot.Sensors)
-	return snapshot
 }
 
 func Network() Metric {

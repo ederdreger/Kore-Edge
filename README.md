@@ -1,17 +1,5 @@
 # Kore Edge — Plano mestre de desenvolvimento
 
-## Temperaturas na Dashboard - 0.10.0
-
-A Dashboard mostra sensores do servidor e GPUs NVIDIA em graus Celsius, com os
-mesmos estados Normal, Atenção e Crítico do KoreST. Usa hwmon com fallback para
-zonas térmicas no Linux; NVIDIA é consultada em segundo plano, com cache de
-cinco segundos e timeout de três segundos, sem bloquear a API.
-
-Os limites vêm do hardware; quando ausentes, usa 60 °C e 80 °C. Sem sensores,
-mostra Sensores indisponíveis; ao perder a API, remove as leituras e informa
-Sem conexão com o servidor. Não instala drivers nem altera serviços do host.
-Contrato, testes e rollback: [Temperaturas](docs/TEMPERATURAS.md).
-
 ## Cadastro de canais pelo link da matriz
 
 Em **Mídia → +**, cole a saída do Flussonic ou de outra matriz:

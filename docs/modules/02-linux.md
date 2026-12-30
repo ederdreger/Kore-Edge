@@ -22,23 +22,19 @@ HEAD retorna apenas cabeçalhos e POST retorna 405.
   a visão oferecida por esses arquivos no namespace atual; não equivale a um
   inventário completo de policy routing. Falha de uma família deixa o grupo
   indisponível para não apresentar tabela parcial como completa.
-- Sensores: hwmon com fallback para zonas térmicas, em Celsius, com limites
-  opcionais do hardware; GPUs NVIDIA consultadas em segundo plano via
-  `nvidia-smi`. Sem leituras válidas, o grupo fica indisponível. A Dashboard
-  apresenta as temperaturas e os estados; veja [contrato](../TEMPERATURAS.md).
+- Sensores: zonas térmicas legíveis, em Celsius; hardware sem zonas válidas
+  resulta em indisponível. Não representa todos os sensores hwmon.
 
-No Windows e outros sistemas não Linux, os grupos do kernel retornam `unavailable`
-com `value: null`; NVIDIA pode fornecer sensores via `nvidia-smi`. Nunca há fallback para números fictícios. Fixtures de teste
+No Windows e outros sistemas não Linux, todos os grupos retornam `unavailable`
+com `value: null`. Nunca há fallback para números fictícios. Fixtures de teste
 são sintéticas e não são servidas pelo endpoint em execução.
 
 ## Segurança, limites e validação
 
-O único comando externo deste diagnóstico é a consulta limitada `nvidia-smi`,
-sem shell, com timeout e sem registrar sua saída. Os arquivos são abertos somente para
+Não são executados comandos externos. Os arquivos são abertos somente para
 leitura, com limite de 1 MiB por arquivo; sensores publicados limitados a 128.
-NVIDIA usa cache de cinco segundos em segundo plano, renovado nas consultas;
-não há gravação de diagnóstico em disco ou logs de IPs.
-A coleta do kernel é síncrona por requisição, sem promessa de snapshot simultâneo entre
+Não há coleta periódica, gravação de diagnóstico em disco ou logs de IPs.
+A coleta é síncrona por requisição, sem promessa de snapshot simultâneo entre
 fontes. Leituras locais do kernel/statfs não possuem cancelamento individual;
 não usar este endpoint para polling intensivo ou exposição pública. A API
 continua restrita a loopback. Nenhuma nova dependência foi adicionada.
