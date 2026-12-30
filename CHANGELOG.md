@@ -9,5 +9,3 @@
 - Indisponibilidade explícita; descarte de leituras inválidas ou antigas e
   remoção dos valores quando o painel perde conexão com a API.
 - Testes da coleta, cache concorrente, adaptação de dados e interface.
-- Atualizada a referência fixa de FFmpeg do CI, cujo download anterior retornava
-  HTTP 404, preservando a verificação SHA-256 e os testes de compatibilidade.
